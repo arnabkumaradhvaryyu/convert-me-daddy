@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convert Me Daddy</title>
+<meta name="description" content="Offline image and video converter. Convert to JPG, PNG, WebP, MP4, WebM, make PDF, Word and PowerPoint from images, resize, and set a target size in KB.">
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#14213d;--mute:#5b6784;--line:#cfd6e4;--acc:#e07b00;--accink:#fff;--ok:#1f8a4c;--bad:#c0392b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--panel:#182030;--ink:#e8ecf5;--mute:#98a3bd;--line:#2c3750;--acc:#ffa11f;--accink:#1a1200;--ok:#4cc882;--bad:#ff7b6b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font:700 2.2rem/1.1 "Iowan Old Style",Georgia,serif;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:4px 0 20px;max-width:64ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 14px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.drop{display:block;border:3px dashed var(--acc);border-radius:14px;padding:38px 16px;text-align:center;cursor:pointer;background:var(--panel)}
+.drop.over{background:color-mix(in srgb,var(--acc) 14%,var(--panel))}
+.drop b{display:block;font:600 1.35rem "Iowan Old Style",Georgia,serif}
+.drop span{color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+label{display:block;font-weight:600;font-size:.92rem}
+select,input[type=number]{width:100%;margin-top:4px;padding:9px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px}
+.note{color:var(--mute);font-size:.88rem;margin:0 0 14px}
+.chk{display:flex;gap:8px;align-items:center}.chk input{accent-color:var(--acc);width:18px;height:18px;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.btn{border:0;border-radius:8px;padding:12px 22px;font:600 1rem inherit;font-family:inherit;cursor:pointer;background:var(--acc);color:var(--accink)}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.th{width:64px;height:64px;border-radius:6px;object-fit:cover;background:var(--bg)}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:.85rem}
+.st.ok{color:var(--ok)}.st.er{color:var(--bad)}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+a.dl{padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;white-space:nowrap}
+.x{border:0;background:none;color:var(--mute);font-size:1.3rem;cursor:pointer}
+[hidden]{display:none!important}
+@media (max-width:480px){li{grid-template-columns:52px 1fr}.th{width:52px;height:52px}li>:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Convert Me Daddy</h1>
+  <div class="seg" role="group" aria-label="Language">
+    <button id="l-en" aria-pressed="false">English</button>
+    <button id="l-hi" aria-pressed="true">Hinglish</button>
+  </div>
+</header>
+<p class="sub" data-i="sub"></p>
+
+<label class="drop" id="drop" tabindex="0">
+  <b data-i="drop"></b><span data-i="drop2"></span>
+  <input id="file" type="file" accept="image/*,video/*" multiple hidden>
+</label>
+
+<div class="opts">
+  <div><label for="imf" data-i="imf"></label><select id="imf"></select></div>
+  <div><label for="vdf" data-i="vdf"></label><select id="vdf"></select></div>
+  <div><label for="sz" data-i="size"></label>
+    <select id="sz">
+      <option value="1" data-i="s1"></option><option value="0.25" data-i="s25"></option>
+      <option value="0.5" data-i="s50"></option><option value="0.75" data-i="s75"></option>
+      <option value="1.5" data-i="s150"></option><option value="2" data-i="s200"></option>
+      <option value="custom" data-i="sc"></option>
+    </select></div>
+  <div id="cwBox" hidden><label for="cw" data-i="cw"></label><input id="cw" type="number" min="16" max="16000" value="800"></div>
+  <div><label for="q"><span data-i="qual"></span>: <span id="qv">80</span>%</label><input id="q" type="range" min="10" max="100" value="80"></div>
+  <div><label for="kb" data-i="kb"></label><input id="kb" type="number" min="3" data-p="kbp"></div>
+  <div id="mgBox" hidden><label class="chk"><input type="checkbox" id="mg" checked><span data-i="mg"></span></label></div>
+</div>
+<p class="note" data-i="note"></p>
+
+<div class="row">
+  <button class="btn" id="go" disabled data-i="go"></button>
+  <button class="btn alt" id="all" hidden data-i="all"></button>
+  <button class="btn alt" id="clr" hidden data-i="clr"></button>
+</div>
+<ul id="list"></ul>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const L={
+en:{sub:"Convert images and videos to JPG, PNG, WebP, MP4 and more, or turn images into PDF, Word and PowerPoint. Make files bigger or smaller, or aim for a target size in KB. Works fully offline; your files never leave this device.",
+drop:"Drop images or videos here",drop2:"or tap to choose files",imf:"Image format",vdf:"Video format",size:"Size",
+s1:"Original size",s25:"Much smaller (25%)",s50:"Smaller (50%)",s75:"Slightly smaller (75%)",s150:"Bigger (150%)",s200:"Much bigger (2×)",sc:"Custom width",cw:"Width (px)",
+qual:"Quality",note:"Video converts in real time: a 2-minute video takes about 2 minutes. Keep this tab open and visible. If you set a target size (KB), the Quality slider is ignored and the result lands close to your target, not exactly on it. Which formats work depends on your browser (Chrome or Edge is best).",
+kb:"Target size (KB)",kbp:"e.g. 200 (optional)",mg:"Put all images into one document",inDoc:"Added to document",go:"Convert",all:"Download all",clr:"Clear list",wait:"Waiting",run:"Converting…",done:"Done",dl:"Download",
+errRead:"The browser could not read this file.",errFmt:"This browser can’t create that format. Pick another.",errVid:"Video conversion isn’t supported in this browser.",skip:"Not an image or video."},
+hi:{sub:"Image aur video ko JPG, PNG, WebP, MP4 jaise formats mai badlo, ya images se PDF, Word aur PowerPoint banao. Size chhota ya bada karo, ya KB mai target size daalo. Bina internet ke chalta hai; aapki files device se bahar nahi jaati.",
+drop:"Image ya video yahan daalo",drop2:"ya tap karke files chuno",imf:"Image ka format",vdf:"Video ka format",size:"Size",
+s1:"Original size",s25:"Bahut chhota (25%)",s50:"Chhota (50%)",s75:"Thoda chhota (75%)",s150:"Bada (150%)",s200:"Bahut bada (2×)",sc:"Apni width daalo",cw:"Width (px)",
+qual:"Quality",note:"Video real-time mai convert hota hai: 2 minute ki video mai lagbhag 2 minute lagenge. Tab khula rakho aur screen pe dikhta rahe. Agar KB daalte ho to Quality slider ignore hota hai aur size target ke aas-paas aata hai, bilkul same nahi. Kaun sa format chalega ye browser pe depend karta hai (Chrome ya Edge best hai).",
+kb:"Kitne KB ka chahiye",kbp:"jaise 200 (optional)",mg:"Saari images ko ek hi document mai daalo",inDoc:"Document mai gaya",go:"Convert karo",all:"Sab download karo",clr:"List saaf karo",wait:"Intezaar",run:"Convert ho raha hai…",done:"Ho gaya",dl:"Download",
+errRead:"Browser is file ko padh nahi paya.",errFmt:"Ye browser ye format nahi bana sakta. Dusra chuno.",errVid:"Is browser mai video convert nahi hota.",skip:"Ye image ya video nahi hai."}
+};
+let lang="hi";try{lang=localStorage.getItem("convertmedaddy-lang")||"hi"}catch(e){}
+const t=k=>L[lang][k]||k;
+
+// ---- formats ----
+const IMG=[["jpg","image/jpeg","JPG"],["png","image/png","PNG"],["webp","image/webp","WebP"],["avif","image/avif","AVIF"],["bmp","image/bmp","BMP"],["pdf","application/pdf","PDF (document)",1],["docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document","Word (.docx)",1],["pptx","application/vnd.openxmlformats-officedocument.presentationml.presentation","PowerPoint (.pptx)",1]];
+const VID=[["mp4","video/mp4;codecs=avc1.42E01E,mp4a.40.2","MP4 (H.264)"],["webm","video/webm;codecs=vp9,opus","WebM (VP9)"],["webm","video/webm;codecs=vp8,opus","WebM (VP8)"]];
+function canImg(m){if(m=="image/png"||m=="image/bmp"||m.startsWith("application"))return true;const c=document.createElement("canvas");c.width=c.height=1;return c.toDataURL(m).indexOf("data:"+m)==0}
+const hasMR=typeof MediaRecorder!="undefined";
+function fill(sel,arr,ok){sel.innerHTML="";let first=-1;arr.forEach((f,i)=>{const o=document.createElement("option");const y=ok(f);o.value=i;o.textContent=f[2]+(y?"":" ✕");o.disabled=!y;sel.appendChild(o);if(y&&first<0)first=i});if(first>=0)sel.value=first}
+fill($("#imf"),IMG,f=>canImg(f[1]));
+fill($("#vdf"),VID,f=>hasMR&&MediaRecorder.isTypeSupported(f[1]));
+
+// ---- state / ui ----
+let items=[],busy=false;
+const fmt=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+function applyLang(){
+  document.documentElement.lang=lang=="hi"?"hi-Latn":"en";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+  $("#l-en").setAttribute("aria-pressed",lang=="en");$("#l-hi").setAttribute("aria-pressed",lang=="hi");
+  render();
+}
+function setLang(l){lang=l;try{localStorage.setItem("convertmedaddy-lang",l)}catch(e){}applyLang()}
+$("#l-en").onclick=()=>setLang("en");$("#l-hi").onclick=()=>setLang("hi");
+$("#sz").onchange=()=>$("#cwBox").hidden=$("#sz").value!="custom";
+$("#imf").onchange=()=>$("#mgBox").hidden=!IMG[$("#imf").value][3];
+$("#q").oninput=()=>$("#qv").textContent=$("#q").value;
+
+function render(){
+  const ul=$("#list");ul.innerHTML="";
+  items.forEach(it=>{
+    const li=document.createElement("li");
+    const th=document.createElement(it.kind=="video"?"video":"img");th.className="th";th.src=it.src;if(it.kind=="video"){th.muted=true;th.preload="metadata"}th.alt="";
+    const mid=document.createElement("div");
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=it.file.name;
+    const mt=document.createElement("div");mt.className="meta";
+    const bar=document.createElement("div");bar.className="bar";const bi=document.createElement("i");bi.style.width=(it.p*100)+"%";bar.appendChild(bi);
+    mid.append(nm,mt,bar);it.mt=mt;it.bi=bi;it.bar=bar;
+    const rt=document.createElement("div");
+    if(it.state=="done"){const a=document.createElement("a");a.className="dl";a.textContent=t("dl");a.href=it.url;a.download=it.out;rt.appendChild(a)}
+    else if(!busy){const x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("aria-label","Remove");x.onclick=()=>{items=items.filter(i=>i!=it);render()};rt.appendChild(x)}
+    li.append(th,mid,rt);ul.appendChild(li);paint(it);
+  });
+  $("#go").disabled=busy||!items.length;
+  $("#all").hidden=!items.some(i=>i.state=="done");$("#clr").hidden=!items.length||busy;
+}
+function paint(it){
+  let s=fmt(it.file.size);
+  if(it.state=="done")s+=" → "+fmt(it.blob.size);
+  const st=it.state=="in"?'<span class="st ok"> · '+t("inDoc")+"</span>":it.state=="done"?'<span class="st ok"> · '+t("done")+"</span>":it.state=="run"?" · "+t("run"):it.state=="err"?'<span class="st er"> · '+it.msg+"</span>":" · "+t("wait");
+  it.mt.innerHTML=s+st;it.bi.style.width=(it.p*100)+"%";it.bar.hidden=it.state=="err"||it.state=="done"||it.state=="in";
+}
+
+function add(files){
+  [...files].forEach(f=>{
+    const kind=f.type.startsWith("video")?"video":f.type.startsWith("image")?"image":/\.(heic|heif|avif|tiff?|bmp|gif|webp|svg|jpe?g|png|ico)$/i.test(f.name)?"image":/\.(mp4|mov|mkv|webm|avi|m4v|3gp)$/i.test(f.name)?"video":null;
+    if(!kind)return;
+    items.push({file:f,kind,src:URL.createObjectURL(f),state:"wait",p:0});
+  });
+  render();
+}
+const drop=$("#drop"),fi=$("#file");
+drop.onclick=e=>{if(e.target!=fi)fi.click()};
+drop.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();fi.click()}};
+fi.onchange=()=>{add(fi.files);fi.value=""};
+["dragover","dragenter"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>add(e.dataTransfer.files));
+
+// ---- conversion ----
+function dims(w,h,o,even){
+  let k=o.s=="custom"?(o.cw>0?o.cw/w:1):+o.s;
+  let a=Math.max(1,Math.round(w*k)),b=Math.max(1,Math.round(h*k));
+  const m=Math.max(a,b);if(m>16000){a=Math.round(a*16000/m);b=Math.round(b*16000/m)}
+  if(even){a+=a%2;b+=b%2}return[a,b];
+}
+function bmp(c){
+  const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data,s=w*h*4,b=new DataView(new ArrayBuffer(54+s));
+  b.setUint16(0,0x4d42);b.setUint32(2,54+s,true);b.setUint32(10,54,true);b.setUint32(14,40,true);
+  b.setInt32(18,w,true);b.setInt32(22,-h,true);b.setUint16(26,1,true);b.setUint16(28,32,true);b.setUint32(34,s,true);
+  const u=new Uint8Array(b.buffer);
+  for(let i=0;i<s;i+=4){u[54+i]=d[i+2];u[55+i]=d[i+1];u[56+i]=d[i];u[57+i]=d[i+3]}
+  return new Blob([b],{type:"image/bmp"});
+}
+async function load(it){
+  try{return await createImageBitmap(it.file)}
+  catch(e){return await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(t("errRead")));i.src=it.src})}
+}
+async function fit(bm,o,m,kb){
+  let [w,h]=dims(bm.width||bm.naturalWidth,bm.height||bm.naturalHeight,o,false);
+  const lossy=/jpeg|webp|avif/.test(m),T=kb*1024;
+  for(let n=0;;n++){
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+    if(m=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,w,h)}
+    x.imageSmoothingQuality="high";x.drawImage(bm,0,0,w,h);
+    const E=async q=>{const b=m=="image/bmp"?bmp(c):await new Promise(r=>c.toBlob(r,m,q));if(!b||b.type!=m)throw new Error(t("errFmt"));return b};
+    let b=await E(kb?1:o.q/100),small=b;
+    if(!kb||b.size<=T)return{b,w,h};
+    if(lossy){
+      let lo=.03,hi=1;small=await E(lo);
+      if(small.size<=T){let best=small;for(let i=0;i<7;i++){const mid=(lo+hi)/2,r=await E(mid);if(r.size<=T){best=r;lo=mid}else hi=mid}return{b:best,w,h}}
+    }
+    if(n>14||w<24||h<24)return{b:small,w,h};
+    w=Math.round(w*.82);h=Math.round(h*.82);
+  }
+}
+async function convImg(it,o){return(await fit(await load(it),o,o.fmt[1],o.kb)).b}
+async function page(it,o,kb){const r=await fit(await load(it),o,"image/jpeg",kb);return{u:new Uint8Array(await r.b.arrayBuffer()),w:r.w,h:r.h}}
+async function convVid(it,o){
+  if(!hasMR)throw new Error(t("errVid"));
+  const v=document.createElement("video");v.src=it.src;v.playsInline=true;v.preload="auto";
+  await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error(t("errRead")))});
+  const [w,h]=dims(v.videoWidth,v.videoHeight,o,true);
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  const st=c.captureStream(30);let ac=null;
+  try{ac=new AudioContext();const src=ac.createMediaElementSource(v),d=ac.createMediaStreamDestination();src.connect(d);d.stream.getAudioTracks().forEach(k=>st.addTrack(k))}catch(e){ac=null}
+  let vb=Math.round(w*h*30*0.1*(o.q/60));
+  if(o.kb&&isFinite(v.duration)&&v.duration>0)vb=Math.max(40000,Math.round(o.kb*8192/v.duration-64000));
+  const mr=new MediaRecorder(st,{mimeType:o.fmt[1],videoBitsPerSecond:vb,audioBitsPerSecond:64000});
+  const ch=[];mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  const stopped=new Promise(r=>mr.onstop=r);
+  let end=false;v.onended=()=>end=true;
+  mr.start(500);await v.play();
+  await new Promise(res=>{
+    const tick=()=>{
+      x.drawImage(v,0,0,w,h);
+      if(isFinite(v.duration)&&v.duration>0){it.p=Math.min(1,v.currentTime/v.duration);it.bi.style.width=(it.p*100)+"%"}
+      if(end||v.ended)res();else requestAnimationFrame(tick);
+    };tick();
+  });
+  mr.stop();await stopped;if(ac)ac.close();
+  return new Blob(ch,{type:o.fmt[1].split(";")[0]});
+}
+// <writers>
+const U8=s=>new TextEncoder().encode(s);
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(F,mime){
+  const parts=[],cd=[];let off=0;
+  for(const [n,d] of F){
+    const nb=U8(n),c=crc(d),h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(14,33,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+    parts.push(new Uint8Array(h.buffer),nb,d);cd.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+d.length;
+  }
+  let cl=0;cd.forEach(x=>cl+=x.length);
+  const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,F.length,true);z.setUint16(10,F.length,true);z.setUint32(12,cl,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:mime});
+}
+function pdf(P){
+  const out=[],xr=[];let off=0;
+  const add=x=>{const u=typeof x=="string"?U8(x):x;out.push(u);off+=u.length};
+  const obj=(n,d,s)=>{xr[n]=off;add(n+" 0 obj\n<<"+d+(s?"/Length "+s.length:"")+">>\n");if(s){add("stream\n");add(s);add("\nendstream\n")}add("endobj\n")};
+  add("%PDF-1.4\n");
+  obj(1,"/Type/Catalog/Pages 2 0 R");
+  obj(2,"/Type/Pages/Count "+P.length+"/Kids["+P.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"]");
+  P.forEach((p,i)=>{
+    const b=3+i*3,L=p.w>=p.h,k=Math.min((L?842:595)/p.w,(L?595:842)/p.h),W=(p.w*k).toFixed(2),H=(p.h*k).toFixed(2);
+    obj(b,"/Type/Page/Parent 2 0 R/MediaBox[0 0 "+W+" "+H+"]/Resources<</XObject<</I "+(b+2)+" 0 R>>>>/Contents "+(b+1)+" 0 R");
+    obj(b+1,"",U8("q "+W+" 0 0 "+H+" 0 0 cm /I Do Q"));
+    obj(b+2,"/Type/XObject/Subtype/Image/Width "+p.w+"/Height "+p.h+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode",p.u);
+  });
+  const xo=off,M=3+P.length*3;
+  add("xref\n0 "+M+"\n0000000000 65535 f \n");
+  for(let i=1;i<M;i++)add(String(xr[i]).padStart(10,"0")+" 00000 n \n");
+  add("trailer\n<</Size "+M+"/Root 1 0 R>>\nstartxref\n"+xo+"\n%%EOF");
+  return new Blob(out,{type:"application/pdf"});
+}
+const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',A="http://schemas.openxmlformats.org/drawingml/2006/main",PIC=A.replace("main","picture"),
+ R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",O="application/vnd.openxmlformats-officedocument.",
+ rels=l=>X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+l.map(([i,y,g])=>'<Relationship Id="'+i+'" Type="'+R+'/'+y+'" Target="'+g+'"/>').join("")+"</Relationships>",
+ types=ov=>X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>'+ov.map(([p,c])=>'<Override PartName="'+p+'" ContentType="'+O+c+'"/>').join("")+"</Types>";
+function docx(P){
+  const body=P.map((p,i)=>{
+    let cx=6e6,cy=Math.round(cx*p.h/p.w);if(cy>9e6){cy=9e6;cx=Math.round(cy*p.w/p.h)}
+    return '<w:p>'+(i?'<w:pPr><w:pageBreakBefore/></w:pPr>':'')+'<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(i+1)+'" name="Picture '+(i+1)+'"/><a:graphic xmlns:a="'+A+'"><a:graphicData uri="'+PIC+'"><pic:pic xmlns:pic="'+PIC+'"><pic:nvPicPr><pic:cNvPr id="'+(i+1)+'" name="image'+(i+1)+'.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+(i+1)+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }).join("");
+  const doc=X+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="'+R+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return[["[Content_Types].xml",U8(types([["/word/document.xml","wordprocessingml.document.main+xml"]]))],["_rels/.rels",U8(rels([["rId1","officeDocument","word/document.xml"]]))],["word/document.xml",U8(doc)],["word/_rels/document.xml.rels",U8(rels(P.map((p,i)=>["rId"+(i+1),"image","media/image"+(i+1)+".jpg"])))],...P.map((p,i)=>["word/media/image"+(i+1)+".jpg",p.u])];
+}
+function pptx(P){
+  const SW=12192000,SH=6858000,n=P.length,PN="http://schemas.openxmlformats.org/presentationml/2006/main",
+   NS='xmlns:a="'+A+'" xmlns:r="'+R+'" xmlns:p="'+PN+'"',
+   tree='<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>',
+   ca=["accent1","accent2","accent3","accent4","accent5","accent6"],
+   fl=a=>"<a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill>".repeat(3),
+   col=[["dk1","000000"],["lt1","FFFFFF"],["dk2","1F2937"],["lt2","EEEEEE"],["accent1","E07B00"],["accent2","14213D"],["accent3","1F8A4C"],["accent4","C0392B"],["accent5","5B6784"],["accent6","8E44AD"],["hlink","0563C1"],["folHlink","954F72"]],
+   font='<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>',
+   theme=X+'<a:theme xmlns:a="'+A+'" name="ConvertMeDaddy"><a:themeElements><a:clrScheme name="c">'+col.map(([k,v])=>"<a:"+k+'><a:srgbClr val="'+v+'"/></a:'+k+">").join("")+'</a:clrScheme><a:fontScheme name="f"><a:majorFont>'+font+'</a:majorFont><a:minorFont>'+font+'</a:minorFont></a:fontScheme><a:fmtScheme name="m"><a:fillStyleLst>'+fl()+'</a:fillStyleLst><a:lnStyleLst>'+'<a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>'.repeat(3)+'</a:lnStyleLst><a:effectStyleLst>'+"<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3)+'</a:effectStyleLst><a:bgFillStyleLst>'+fl()+'</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>',
+   master=X+'<p:sldMaster '+NS+'>'+tree+'</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" '+ca.map(a=>a+'="'+a+'"').join(" ")+' hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>',
+   layout=X+'<p:sldLayout '+NS+' type="blank">'+tree+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>',
+   pres=X+'<p:presentation '+NS+'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+P.map((_,i)=>'<p:sldId id="'+(256+i)+'" r:id="rId'+(i+2)+'"/>').join("")+'</p:sldIdLst><p:sldSz cx="'+SW+'" cy="'+SH+'"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+  const F=[["[Content_Types].xml",U8(types([["/ppt/presentation.xml","presentationml.presentation.main+xml"],["/ppt/slideMasters/slideMaster1.xml","presentationml.slideMaster+xml"],["/ppt/slideLayouts/slideLayout1.xml","presentationml.slideLayout+xml"],["/ppt/theme/theme1.xml","theme+xml"],...P.map((_,i)=>["/ppt/slides/slide"+(i+1)+".xml","presentationml.slide+xml"])]))],
+   ["_rels/.rels",U8(rels([["rId1","officeDocument","ppt/presentation.xml"]]))],["ppt/presentation.xml",U8(pres)],
+   ["ppt/_rels/presentation.xml.rels",U8(rels([["rId1","slideMaster","slideMasters/slideMaster1.xml"],...P.map((_,i)=>["rId"+(i+2),"slide","slides/slide"+(i+1)+".xml"]),["rId"+(n+2),"theme","theme/theme1.xml"]]))],
+   ["ppt/slideMasters/slideMaster1.xml",U8(master)],["ppt/slideMasters/_rels/slideMaster1.xml.rels",U8(rels([["rId1","slideLayout","../slideLayouts/slideLayout1.xml"],["rId2","theme","../theme/theme1.xml"]]))],
+   ["ppt/slideLayouts/slideLayout1.xml",U8(layout)],["ppt/slideLayouts/_rels/slideLayout1.xml.rels",U8(rels([["rId1","slideMaster","../slideMasters/slideMaster1.xml"]]))],
+   ["ppt/theme/theme1.xml",U8(theme)]];
+  P.forEach((p,i)=>{
+    const k=Math.min(SW/p.w,SH/p.h),cx=Math.round(p.w*k),cy=Math.round(p.h*k),x=Math.round((SW-cx)/2),y=Math.round((SH-cy)/2);
+    F.push(["ppt/slides/slide"+(i+1)+".xml",U8(X+'<p:sld '+NS+'>'+tree+'<p:pic><p:nvPicPr><p:cNvPr id="2" name="Picture"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>')],
+     ["ppt/slides/_rels/slide"+(i+1)+".xml.rels",U8(rels([["rId1","slideLayout","../slideLayouts/slideLayout1.xml"],["rId2","image","../media/image"+(i+1)+".jpg"]]))],["ppt/media/image"+(i+1)+".jpg",p.u]);
+  });
+  return F;
+}
+const mk=(f,P)=>f[0]=="pdf"?pdf(P):zip(f[0]=="docx"?docx(P):pptx(P),f[1]);
+// </writers>
+async function mergeDoc(f,o){
+  const im=items.filter(i=>i.kind=="image"&&!i.gen);if(!im.length)return;
+  const pages=[],kb=o.kb?Math.max(3,o.kb/im.length-2):0;
+  for(const it of im){
+    it.state="run";paint(it);
+    try{pages.push(await page(it,o,kb));it.state="in"}catch(e){it.state="err";it.msg=e.message||t("errRead")}
+    it.p=1;paint(it);
+  }
+  if(!pages.length)return;
+  const b=mk(f,pages),out="Convert-Me-Daddy-document."+f[0];
+  items.push({gen:1,kind:"image",file:{name:out,size:im.reduce((s,i)=>s+i.file.size,0)},src:im[0].src,blob:b,url:URL.createObjectURL(b),out,state:"done",p:1});
+}
+$("#go").onclick=async()=>{
+  busy=true;
+  items=items.filter(i=>{if(i.gen&&i.url)URL.revokeObjectURL(i.url);return!i.gen});
+  const o={s:$("#sz").value,cw:+$("#cw").value,q:+$("#q").value,kb:+$("#kb").value||0};
+  const doc=IMG[+$("#imf").value],merge=doc&&doc[3]&&$("#mg").checked;
+  items.forEach(i=>{i.state="wait";i.p=0;if(i.url)URL.revokeObjectURL(i.url);i.url=null});render();
+  for(const it of items.slice()){
+    if(merge&&it.kind=="image")continue;
+    it.state="run";paint(it);
+    try{
+      o.fmt=it.kind=="video"?VID[$("#vdf").value]:doc;
+      if(!o.fmt)throw new Error(t("errFmt"));
+      it.blob=it.kind=="video"?await convVid(it,o):o.fmt[3]?mk(o.fmt,[await page(it,o,o.kb?Math.max(3,o.kb-2):0)]):await convImg(it,o);
+      it.url=URL.createObjectURL(it.blob);
+      it.out=it.file.name.replace(/\.[^.]+$/,"")+"."+o.fmt[0];
+      it.p=1;it.state="done";
+    }catch(e){it.state="err";it.msg=e.message||t("errRead")}
+    paint(it);
+  }
+  if(merge)await mergeDoc(doc,o);
+  busy=false;render();
+};
+$("#all").onclick=async()=>{
+  for(const it of items.filter(i=>i.state=="done")){
+    const a=document.createElement("a");a.href=it.url;a.download=it.out;document.body.appendChild(a);a.click();a.remove();
+    await new Promise(r=>setTimeout(r,350));
+  }
+};
+$("#clr").onclick=()=>{items.forEach(i=>{URL.revokeObjectURL(i.src);if(i.url)URL.revokeObjectURL(i.url)});items=[];render()};
+applyLang();
+</script>
+</body>
+</html>
