@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Convert Me Daddy</title>
-<meta name="description" content="Offline image and video converter. Convert to JPG, PNG, WebP, MP4, WebM, make PDF, Word and PowerPoint from images, resize, and set a target size in KB.">
+<title>Convert Me Daddy – Free Offline Image &amp; Video Converter (JPG, PNG, WebP, MP4, PDF)</title>
+<meta name="description" content="Free image and video converter that works offline. Convert to JPG, PNG, WebP, MP4, make PDF, Word and PowerPoint from images, resize, and set a target size in KB.">
+<link rel="canonical" href="https://arnabkumaradhvaryyu.github.io/convert-me-daddy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Convert Me Daddy – Free Offline Image &amp; Video Converter">
+<meta property="og:description" content="Free image and video converter that works offline. Convert to JPG, PNG, WebP, MP4, make PDF, Word and PowerPoint from images, resize, and set a target size in KB.">
+<meta property="og:url" content="https://arnabkumaradhvaryyu.github.io/convert-me-daddy/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Convert Me Daddy","url":"https://arnabkumaradhvaryyu.github.io/convert-me-daddy/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Chrome or Edge recommended","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free image and video converter that works offline. Convert to JPG, PNG, WebP, MP4, make PDF, Word and PowerPoint from images, resize, and set a target size in KB."}</script>
 <style>
 :root{--bg:#eef1f6;--panel:#fff;--ink:#14213d;--mute:#5b6784;--line:#cfd6e4;--acc:#e07b00;--accink:#fff;--ok:#1f8a4c;--bad:#c0392b;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#10151f;--panel:#182030;--ink:#e8ecf5;--mute:#98a3bd;--line:#2c3750;--acc:#ffa11f;--accink:#1a1200;--ok:#4cc882;--bad:#ff7b6b;color-scheme:dark}}
@@ -28,6 +35,7 @@ select,input[type=number]{width:100%;margin-top:4px;padding:9px;font:inherit;col
 input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px}
 .note{color:var(--mute);font-size:.88rem;margin:0 0 14px}
 .chk{display:flex;gap:8px;align-items:center}.chk input{accent-color:var(--acc);width:18px;height:18px;margin:0}
+.about{color:var(--mute);font-size:.9rem;margin:32px 0 0;max-width:64ch}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .btn{border:0;border-radius:8px;padding:12px 22px;font:600 1rem inherit;font-family:inherit;cursor:pointer;background:var(--acc);color:var(--accink)}
 .btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
@@ -55,7 +63,7 @@ a.dl{padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);te
     <button id="l-hi" aria-pressed="true">Hinglish</button>
   </div>
 </header>
-<p class="sub" data-i="sub"></p>
+<p class="sub" data-i="sub">Convert images and videos to JPG, PNG, WebP, MP4 and more, or turn images into PDF, Word and PowerPoint. Make files bigger or smaller, or aim for a target size in KB. Works fully offline; your files never leave this device.</p>
 
 <label class="drop" id="drop" tabindex="0">
   <b data-i="drop"></b><span data-i="drop2"></span>
@@ -85,6 +93,7 @@ a.dl{padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);te
   <button class="btn alt" id="clr" hidden data-i="clr"></button>
 </div>
 <ul id="list"></ul>
+<p class="about" data-i="about">Convert Me Daddy is a free image and video converter that runs in your browser. Change JPG to PNG or WebP, turn images into PDF, Word or PowerPoint, shrink a photo to a size in KB, or convert videos to MP4 or WebM. No upload, no signup, no ads.</p>
 </main>
 
 <script>
@@ -95,13 +104,13 @@ en:{sub:"Convert images and videos to JPG, PNG, WebP, MP4 and more, or turn imag
 drop:"Drop images or videos here",drop2:"or tap to choose files",imf:"Image format",vdf:"Video format",size:"Size",
 s1:"Original size",s25:"Much smaller (25%)",s50:"Smaller (50%)",s75:"Slightly smaller (75%)",s150:"Bigger (150%)",s200:"Much bigger (2×)",sc:"Custom width",cw:"Width (px)",
 qual:"Quality",note:"Video converts in real time: a 2-minute video takes about 2 minutes. Keep this tab open and visible. If you set a target size (KB), the Quality slider is ignored and the result lands close to your target, not exactly on it. Which formats work depends on your browser (Chrome or Edge is best).",
-kb:"Target size (KB)",kbp:"e.g. 200 (optional)",mg:"Put all images into one document",inDoc:"Added to document",go:"Convert",all:"Download all",clr:"Clear list",wait:"Waiting",run:"Converting…",done:"Done",dl:"Download",
+kb:"Target size (KB)",kbp:"e.g. 200 (optional)",mg:"Put all images into one document",inDoc:"Added to document",about:"Convert Me Daddy is a free image and video converter that runs in your browser. Change JPG to PNG or WebP, turn images into PDF, Word or PowerPoint, shrink a photo to a size in KB, or convert videos to MP4 or WebM. No upload, no signup, no ads.",go:"Convert",all:"Download all",clr:"Clear list",wait:"Waiting",run:"Converting…",done:"Done",dl:"Download",
 errRead:"The browser could not read this file.",errFmt:"This browser can’t create that format. Pick another.",errVid:"Video conversion isn’t supported in this browser.",skip:"Not an image or video."},
 hi:{sub:"Image aur video ko JPG, PNG, WebP, MP4 jaise formats mai badlo, ya images se PDF, Word aur PowerPoint banao. Size chhota ya bada karo, ya KB mai target size daalo. Bina internet ke chalta hai; aapki files device se bahar nahi jaati.",
 drop:"Image ya video yahan daalo",drop2:"ya tap karke files chuno",imf:"Image ka format",vdf:"Video ka format",size:"Size",
 s1:"Original size",s25:"Bahut chhota (25%)",s50:"Chhota (50%)",s75:"Thoda chhota (75%)",s150:"Bada (150%)",s200:"Bahut bada (2×)",sc:"Apni width daalo",cw:"Width (px)",
 qual:"Quality",note:"Video real-time mai convert hota hai: 2 minute ki video mai lagbhag 2 minute lagenge. Tab khula rakho aur screen pe dikhta rahe. Agar KB daalte ho to Quality slider ignore hota hai aur size target ke aas-paas aata hai, bilkul same nahi. Kaun sa format chalega ye browser pe depend karta hai (Chrome ya Edge best hai).",
-kb:"Kitne KB ka chahiye",kbp:"jaise 200 (optional)",mg:"Saari images ko ek hi document mai daalo",inDoc:"Document mai gaya",go:"Convert karo",all:"Sab download karo",clr:"List saaf karo",wait:"Intezaar",run:"Convert ho raha hai…",done:"Ho gaya",dl:"Download",
+kb:"Kitne KB ka chahiye",kbp:"jaise 200 (optional)",mg:"Saari images ko ek hi document mai daalo",inDoc:"Document mai gaya",about:"Convert Me Daddy ek free image aur video converter hai jo seedha aapke browser mai chalta hai. JPG ko PNG ya WebP mai badlo, images se PDF, Word ya PowerPoint banao, photo ko KB mai chhota karo, ya video ko MP4 ya WebM mai convert karo. Koi upload nahi, koi signup nahi, koi ads nahi.",go:"Convert karo",all:"Sab download karo",clr:"List saaf karo",wait:"Intezaar",run:"Convert ho raha hai…",done:"Ho gaya",dl:"Download",
 errRead:"Browser is file ko padh nahi paya.",errFmt:"Ye browser ye format nahi bana sakta. Dusra chuno.",errVid:"Is browser mai video convert nahi hota.",skip:"Ye image ya video nahi hai."}
 };
 let lang="hi";try{lang=localStorage.getItem("convertmedaddy-lang")||"hi"}catch(e){}
